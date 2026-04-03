@@ -1,0 +1,10 @@
+bin/
+dist/
+tmp/
+vendor/
+data/
+*.db
+*.db-journal
+*.exe
+.env
+docs/swagger.json

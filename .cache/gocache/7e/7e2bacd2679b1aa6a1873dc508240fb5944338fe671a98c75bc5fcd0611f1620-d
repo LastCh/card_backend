@@ -1,0 +1,9 @@
+./auth.go
+./cards.go
+./crud.go
+./health.go
+./keys.go
+./terminal.go
+./terminals.go
+./transactions.go
+./users.go

@@ -1,0 +1,4 @@
+./auth.go
+./crud.go
+./health.go
+./terminal.go

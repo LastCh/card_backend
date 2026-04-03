@@ -1,0 +1,691 @@
+openapi: 3.0.3
+info:
+  title: Transport Card Payments API
+  version: 1.0.0
+  description: REST API server for transport card payment authorization.
+servers:
+  - url: https://localhost:8888/api/v1
+    description: Docker HTTPS endpoint through Nginx
+  - url: http://localhost:8080/api/v1
+    description: Direct local Go server
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: API is alive
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+  /auth/login:
+    post:
+      summary: Login and get JWT token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Successful login
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+  /auth/me:
+    get:
+      summary: Get current user by JWT token
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+  /terminals/:
+    get:
+      summary: List terminals
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Terminal list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Terminal'
+    post:
+      summary: Create terminal
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TerminalWrite'
+      responses:
+        '201':
+          description: Created terminal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Terminal'
+  /terminals/{terminalID}:
+    get:
+      summary: Get terminal by id
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TerminalID'
+      responses:
+        '200':
+          description: Terminal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Terminal'
+    put:
+      summary: Update terminal
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TerminalID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TerminalWrite'
+      responses:
+        '200':
+          description: Updated terminal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Terminal'
+    delete:
+      summary: Delete terminal
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TerminalID'
+      responses:
+        '200':
+          description: Terminal deleted
+  /cards/:
+    get:
+      summary: List cards
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Card list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Card'
+    post:
+      summary: Create card
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardWrite'
+      responses:
+        '201':
+          description: Created card
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Card'
+  /cards/{cardID}:
+    get:
+      summary: Get card by id
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CardID'
+      responses:
+        '200':
+          description: Card
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Card'
+    put:
+      summary: Update card
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CardID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardWrite'
+      responses:
+        '200':
+          description: Updated card
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Card'
+    delete:
+      summary: Delete card
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CardID'
+      responses:
+        '200':
+          description: Card deleted
+  /transactions/:
+    get:
+      summary: List transactions
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Transaction list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Transaction'
+    post:
+      summary: Create transaction manually
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionWrite'
+      responses:
+        '201':
+          description: Created transaction
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+  /transactions/{transactionID}:
+    get:
+      summary: Get transaction by id
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TransactionID'
+      responses:
+        '200':
+          description: Transaction
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+    put:
+      summary: Update transaction manually
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TransactionID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionWrite'
+      responses:
+        '200':
+          description: Updated transaction
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Transaction'
+    delete:
+      summary: Delete transaction
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TransactionID'
+      responses:
+        '200':
+          description: Transaction deleted
+  /keys/:
+    get:
+      summary: List card keys
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Key list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CardKey'
+    post:
+      summary: Create card key (admin only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardKeyWrite'
+      responses:
+        '201':
+          description: Created key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardKey'
+  /keys/{keyID}:
+    get:
+      summary: Get key by id
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/KeyID'
+      responses:
+        '200':
+          description: Card key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardKey'
+    put:
+      summary: Update key (admin only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/KeyID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardKeyWrite'
+      responses:
+        '200':
+          description: Updated key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardKey'
+    delete:
+      summary: Delete key (admin only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/KeyID'
+      responses:
+        '200':
+          description: Key deleted
+  /users/:
+    get:
+      summary: List users or current user only depending on role
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: User list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+    post:
+      summary: Create user (admin only)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserWrite'
+      responses:
+        '201':
+          description: Created user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+  /users/{userID}:
+    get:
+      summary: Get user by id
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/UserID'
+      responses:
+        '200':
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+    put:
+      summary: Update user
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/UserID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserWrite'
+      responses:
+        '200':
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+    delete:
+      summary: Delete user (admin only)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/UserID'
+      responses:
+        '200':
+          description: User deleted
+  /terminal/authorize:
+    post:
+      summary: Authorize payment transaction for transport card
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TerminalAuthorizeRequest'
+      responses:
+        '200':
+          description: Authorization result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TerminalAuthorizeResponse'
+  /terminal/keys:
+    get:
+      summary: Load all keys for terminal
+      parameters:
+        - name: terminal_serial
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Key list for terminal
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CardKey'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    TerminalID:
+      name: terminalID
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    CardID:
+      name: cardID
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    TransactionID:
+      name: transactionID
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    KeyID:
+      name: keyID
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    UserID:
+      name: userID
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+  schemas:
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+    Terminal:
+      type: object
+      properties:
+        id:
+          type: integer
+        serial_number:
+          type: string
+        name:
+          type: string
+        installation_address:
+          type: string
+        description:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    TerminalWrite:
+      type: object
+      required: [serial_number, name, installation_address]
+      properties:
+        serial_number:
+          type: string
+        name:
+          type: string
+        installation_address:
+          type: string
+        description:
+          type: string
+    Card:
+      type: object
+      properties:
+        id:
+          type: integer
+        card_number:
+          type: string
+        balance:
+          type: number
+          format: double
+        is_blocked:
+          type: boolean
+        owner_name:
+          type: string
+        key_id:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    CardWrite:
+      type: object
+      required: [card_number, balance, owner_name, key_id]
+      properties:
+        card_number:
+          type: string
+        balance:
+          type: number
+          format: double
+        is_blocked:
+          type: boolean
+        owner_name:
+          type: string
+        key_id:
+          type: integer
+    Transaction:
+      type: object
+      properties:
+        id:
+          type: integer
+        amount:
+          type: number
+          format: double
+        card_id:
+          type: integer
+        terminal_id:
+          type: integer
+        authorized:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+    TransactionWrite:
+      type: object
+      required: [amount, card_id, terminal_id]
+      properties:
+        amount:
+          type: number
+          format: double
+        card_id:
+          type: integer
+        terminal_id:
+          type: integer
+        authorized:
+          type: boolean
+    CardKey:
+      type: object
+      properties:
+        id:
+          type: integer
+        key_name:
+          type: string
+        key_value:
+          type: string
+        version:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    CardKeyWrite:
+      type: object
+      required: [key_name, key_value, version]
+      properties:
+        key_name:
+          type: string
+        key_value:
+          type: string
+        version:
+          type: integer
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        full_name:
+          type: string
+        is_admin:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    UserWrite:
+      type: object
+      required: [username, full_name]
+      properties:
+        username:
+          type: string
+        full_name:
+          type: string
+        password:
+          type: string
+        is_admin:
+          type: boolean
+    TerminalAuthorizeRequest:
+      type: object
+      required: [terminal_serial, card_number, amount]
+      properties:
+        terminal_serial:
+          type: string
+        card_number:
+          type: string
+        amount:
+          type: number
+          format: double
+    TerminalAuthorizeResponse:
+      type: object
+      properties:
+        authorized:
+          type: boolean
+        message:
+          type: string
+        transaction:
+          $ref: '#/components/schemas/Transaction'
+        card_balance:
+          type: number
+          format: double
+        terminal_id:
+          type: integer
+        card_id:
+          type: integer

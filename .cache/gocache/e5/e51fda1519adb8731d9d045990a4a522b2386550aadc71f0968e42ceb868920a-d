@@ -1,0 +1,11 @@
+./doc.go
+./field_parser.go
+./formater.go
+./operation.go
+./packages.go
+./parser.go
+./schema.go
+./spec.go
+./swagger.go
+./types.go
+./version.go

@@ -1,0 +1,3 @@
+./auth_service.go
+./service.go
+./terminal_service.go

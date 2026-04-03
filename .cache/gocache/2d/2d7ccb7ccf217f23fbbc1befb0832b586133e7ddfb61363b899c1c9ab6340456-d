@@ -1,0 +1,7 @@
+./auth_service.go
+./card_service.go
+./key_service.go
+./service.go
+./terminal_service.go
+./transaction_service.go
+./user_service.go
