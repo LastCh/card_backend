@@ -1,9 +1,0 @@
-./card_repository.go
-./key_repository.go
-./repository.go
-./terminal_api_lookup_repository.go
-./terminal_api_tx_repository.go
-./terminal_repository.go
-./transaction_repository.go
-./user_crud_repository.go
-./user_repository.go

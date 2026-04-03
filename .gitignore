@@ -4,7 +4,7 @@ dist/
 tmp/
 
 data/
-.cash/
+.cache/
 *.db
 *.db-journal
 
